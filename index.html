@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Playland Highscores</title>
     <link href="./style.css" rel="stylesheet">
+    <script src="./script.js" defer></script>
 </head>
 
 <body>
@@ -110,6 +111,14 @@
                         </h3>
                     </header>
                     <table>
+                        <thead>
+                            <tr>
+                                <th>Rank</th>
+                                <th>Name</th>
+                                <th>Zeit</th>
+                                <th>Punkte</th>
+                            </tr>
+                        </thead>    
                         <tbody id="time-track-body"></tbody>
                     </table>
                 </article>
@@ -120,98 +129,7 @@
 
     <footer>
         <a href="https://github.com/niickkle/niickkle.github.io"><span>💾</span> GitHub</a>
+        <a href="https://sites.google.com/view/drift-league/home"><span>🏠</span> Hookies</a>
     </footer>
 </body>
-<script>
-const RankingURL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRQIgD7ku8NF2OmyJEVrge6h4HeDA4wnQZWBZHLn-pNJzq5i1D4MF0Bc9qA_WWIBKx9dfNg3tiT-wBJ/pub?output=csv&sheet=&sheet=Tabelle";
-const TimeTrackURL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRQIgD7ku8NF2OmyJEVrge6h4HeDA4wnQZWBZHLn-pNJzq5i1D4MF0Bc9qA_WWIBKx9dfNg3tiT-wBJ/pub?output=csv&sheet=&sheet=MadRacing";
-
-function loadData() {
-
-  fetch(RankingURL)
-    .then(response => response.text())
-    .then(data => {
-
-      console.log("Ranking geladen");
-
-      const rows = data
-        .trim()
-        .split("\n")
-        .map(r => r.trim())
-        .filter(r => r && !/^,+\d*$/.test(r))
-        .map(r => r.split(","));
-
-      document.getElementById("name-1").innerText = rows[1][0];
-      document.getElementById("score-1").innerText = rows[1][6];
-
-      document.getElementById("name-2").innerText = rows[2][0];
-      document.getElementById("score-2").innerText = rows[2][6];
-
-      document.getElementById("name-3").innerText = rows[3][0];
-      document.getElementById("score-3").innerText = rows[3][6];
-
-      let html = "";
-      /*-- für Rank 1-3 */
-        const ranks = [rows[1], rows[2], rows[3]];
-
-        ranks.forEach((row, index) => {
-        const html = `
-            <tr>
-            <td>${row[5]}</td>
-            <td>${row[4]}</td>
-            <td>${row[3]}</td>
-            <td>${row[2]}</td>
-            <td>${row[1]}</td>
-            </tr>
-        `;
-
-        document.getElementById(`rank${index + 1}-body`).innerHTML = html;
-        });
-      /* Startet bei 4, da die ersten 3 Plätze bereits oben angezeigt werden */
-      for (let i = 4; i < rows.length; i++) {
-
-        const rank = i;
-        const name = rows[i][0];
-        const total = rows[i][6];
-        const car = rows[i][5];
-        const deal = rows[i][4];
-        const hookies = rows[i][3];
-        const pdm = rows[i][2];
-        const mad = rows[i][1];
-
-        html += `
-          <tr>
-            <td>${rank}</td>
-            <td>${name}</td>
-            <td>${total}</td>
-            <td>${car}</td>
-            <td>${deal}</td>
-            <td>${hookies}</td>
-            <td>${pdm}</td>
-            <td>${mad}</td>
-          </tr>
-        `;
-      }
-
-      document.getElementById("table-body").innerHTML = html;
-
-    })
-    .catch(error => console.log("Fehler beim Laden:", error));
-
-
-  fetch(TimeTrackURL)
-    .then(r => r.text())
-    .then(data2 => {
-      console.log("TimeTrack geladen");
-      console.log(data2); // optional: zeigt rohe CSV im Browser-Console
-    })
-    .catch(error => console.log("Fehler beim TimeTrack Laden:", error));
-}
-
-// Start
-loadData();
-
-// alle 2 Sekunden erneut laden
-setInterval(loadData, 2000);
-</script>
 </html>
