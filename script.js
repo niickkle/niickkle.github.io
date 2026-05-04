@@ -1,26 +1,17 @@
-const RankingURL  = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRQIgD7ku8NF2OmyJEVrge6h4HeDA4wnQZWBZHLn-pNJzq5i1D4MF0Bc9qA_WWIBKx9dfNg3tiT-wBJ/pub?output=csv&sheet=Tabelle";
-const TimeTrackURL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRQIgD7ku8NF2OmyJEVrge6h4HeDA4wnQZWBZHLn-pNJzq5i1D4MF0Bc9qA_WWIBKx9dfNg3tiT-wBJ/pub?output=csv&sheet=MadRacing";
-
-function bust(url) { return url + "&t=" + Date.now(); }
-
-function parseCSV(text) {
-    return text
-        .trim()
-        .split("\n")
-        .map(r => r.trim())
-        .filter(r => r && !/^,+\d*$/.test(r))
-        .map(r => r.split(","));
-}
-
 function loadData() {
-    fetch(bust(RankingURL))
-        .then(r => r.text())
+    const url = "https://sheets.googleapis.com/v4/spreadsheets/1l0F9MSCI_uNOsDhCHyKBocTcJRdmqy4Qz65VJUqCVUQ/values/Tabelle?key=AIzaSyASRwLzbSHZ0UWxXX-mVNqgQN2mqQLxTik";
+
+    fetch(url)
+        .then(r => r.json())
         .then(data => {
-            const rows = parseCSV(data);
+            const rows = (data.values || []).filter(row => row && row.slice(0, 3).some(cell => cell && cell.toString().trim() !== ""));
+
+            console.log("Geladene Daten Ranking:", rows);
 
             [1, 2, 3].forEach(i => {
                 document.getElementById(`name-${i}`).innerText  = rows[i][0];
                 document.getElementById(`score-${i}`).innerText = rows[i][6];
+
                 document.getElementById(`rank${i}-body`).innerHTML = `
                     <tr>
                         <td>${rows[i][5]}</td>
@@ -46,26 +37,22 @@ function loadData() {
                     </tr>`;
             }
             document.getElementById("table-body").innerHTML = html;
-        })
-        .catch(e => console.log("Fehler Ranking:", e));
 
-    fetch(bust(TimeTrackURL))
-        .then(r => r.text())
-        .then(data => {
-            const rows = parseCSV(data);
-            let html = "";
+            // --- TIMETRACK (WIEDER DA) ---
+            let timeHTML = "";
             for (let i = 1; i < rows.length; i++) {
-                html += `
+                timeHTML += `
                     <tr>
                         <td>${i}</td>
-                        <td>${rows[i][0]}</td>
-                        <td>${rows[i][1]}</td>
+                        <td>${rows[i][7]}</td>
+                        <td>${rows[i][9]}</td>
+                        <td>${rows[i][10]}</td>
                     </tr>`;
             }
-            document.getElementById("time-track-body").innerHTML = html;
+            document.getElementById("time-track-body").innerHTML = timeHTML;
         })
-        .catch(e => console.log("Fehler TimeTrack:", e));
+        .catch(e => console.log("Fehler Ranking:", e));
 }
 
-loadData();
-setInterval(loadData, 2000);
+loadData(); 
+setInterval(loadData, 1000); 
