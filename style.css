@@ -200,11 +200,11 @@ tbody td {
     transition: color .2s;
 }
 
-#top3 tbody tr:hover {
+table#top3 tbody tr:hover {
     background: transparent;
 }
 
-#top3 tbody td:first-child { color: var(--text); }
+table#top3 tbody td:first-child { color: var(--text); }
 tbody td:first-child { color: var(--accent); width: 80px; } 
 tbody td:last-child { text-align: center; }
 tbody tr:last-child td { border-bottom: none; }
