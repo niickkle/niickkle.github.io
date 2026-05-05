@@ -55,4 +55,4 @@ function loadData() {
 }
 
 loadData(); 
-setInterval(loadData, 1000); 
+setInterval(loadData, 100000); 

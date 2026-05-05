@@ -141,14 +141,15 @@ main {
     transition: transform .3s, box-shadow .3s;    
 }
 
+
 .top li:hover {
     transform: translateY(-4px);
     box-shadow: 0 0 35px currentColor;
 }
 
 .top li:nth-child(1) { color: var(--gold); }
-.top li:nth-child(2) { color: var(--orange); }
-.top li:nth-child(3) { color: var(--silver); }
+.top li:nth-child(2) { color: var(--silver); }
+.top li:nth-child(3) { color: var(--orange); }
 
 .top li h3 { font-size: 2.2rem; margin-bottom: 18px; }
 
@@ -187,7 +188,7 @@ thead th {
     white-space: normal;
     overflow-wrap: break-word;
 }
-thead th:last-child { text-align: right; }
+thead th:last-child { text-align: center; }
 
 tbody td {
     text-align: center;
@@ -199,8 +200,13 @@ tbody td {
     transition: color .2s;
 }
 
-tbody td:first-child { color: var(--accent); width: 80px; }
-tbody td:last-child { text-align: right; }
+#top3 tbody tr:hover {
+    background: transparent;
+}
+
+#top3 tbody td:first-child { color: var(--text); }
+tbody td:first-child { color: var(--accent); width: 80px; } 
+tbody td:last-child { text-align: center; }
 tbody tr:last-child td { border-bottom: none; }
 tbody tr:hover { background: rgba(80, 221, 171, 0.08); }
 
@@ -222,9 +228,9 @@ tbody tr:hover { background: rgba(80, 221, 171, 0.08); }
 .arcade-grid article { padding: 28px 22px; }
 
 .arcade-grid article:nth-child(1) { color: var(--accent); }
-.arcade-grid article:nth-child(2) { color: var(--yellow); }
+/*.arcade-grid article:nth-child(2) { color: var(--yellow); }
 .arcade-grid article:nth-child(3) { color: var(--lime); }
-.arcade-grid article:nth-child(4) { color: var(--cyan); }
+.arcade-grid article:nth-child(4) { color: var(--cyan); }*/
 
 .arcade-grid article header {
     padding-bottom: 16px;
@@ -263,13 +269,24 @@ tbody tr:hover { background: rgba(80, 221, 171, 0.08); }
     width: 24px;
 }
 
-.arcade-grid article tbody tr:first-child td:first-child {
+.arcade-grid article tbody tr:first-child td {
     color: var(--gold);
     opacity: 1;
 }
 
-.arcade-grid article tbody tr:hover {
-    background: transparent;
+.arcade-grid article tbody tr:nth-child(2) td {
+    color: var(--silver);
+    opacity: 1;
+}
+
+.arcade-grid article tbody tr:nth-child(2) td {
+    color: var(--silver);
+    opacity: 1;
+}
+
+.arcade-grid article tbody tr:nth-child(3) td {
+    color: var(--orange);
+    opacity: 1;
 }
 
 /* Footer */
@@ -294,3 +311,16 @@ footer a:hover {
     text-shadow: 0 0 8px var(--accent);
 }
 
+.arcade-ranks h2 {
+    display: flex;
+    justify-content: center;   /* horizontal zentrieren */
+    align-items: center;       /* vertikal sauber ausrichten */
+    gap: 80px;                 /* Abstand zwischen Bildern */
+    flex-wrap: wrap;           /* wichtig für kleinere Screens */
+    text-align: center;
+}
+.arcade-ranks h2 img {
+    width: 400px;       
+    height: auto;
+    object-fit: contain;
+}
