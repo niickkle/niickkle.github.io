@@ -30,7 +30,6 @@ body {
     background-repeat: no-repeat;
     background-color: rgba(0, 0, 0, 0.6);
     background-blend-mode: darken;
-
 }
 
 h2, h3 {
@@ -252,7 +251,7 @@ tbody tr:hover { background: rgba(80, 221, 171, 0.08); }
     width: 28px;
     height: 28px;
     fill: currentColor;
-    filter: drop-shadow(0 0 6px currentColor);
+    filter: drop-shadow(0 0 6px currentColor); 
     flex-shrink: 0;
 }
 
@@ -335,7 +334,7 @@ footer a:hover {
 .sponsored img {
     align-items: center;
     justify-content: center;
-    width: 10%;
+    width: 12%;
     height: auto;
     padding-bottom: 10px;
 }
@@ -350,8 +349,8 @@ footer a:hover {
 }
 
 .sponsors img {
-    width: 120px;
-    height: 80px;
+    width: 270px;
+    height: auto;
     object-fit: contain;
     padding: 10px;
 }
