@@ -324,3 +324,16 @@ footer a:hover {
     height: auto;
     object-fit: contain;
 }
+.arcade-ranks h4 {
+    display: flex;
+    justify-content: center;   /* horizontal zentrieren */
+    align-items: center;       /* vertikal sauber ausrichten */
+    gap: 0px;                 /* Abstand zwischen Bildern */
+    flex-wrap: wrap;           /* wichtig für kleinere Screens */
+    text-align: center;
+}
+.arcade-ranks h4 img {
+    width: 300px;       
+    height: auto;
+    object-fit: contain;
+}
