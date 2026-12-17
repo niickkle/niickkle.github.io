@@ -1,160 +1,51 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="de">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Playland Highscores</title>
-    <link href="./style.css" rel="stylesheet">
-    <script src="./script.js" defer></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#14243a">
+  <title>Live-Rangliste</title>
+  <link rel="stylesheet" href="style.css">
 </head>
-
 <body>
-    <header class="page-header">
-        <img src="./assets/logo.png" alt="Playland Logo" class="logo" aria-hidden="true">
-    </header>
-    <div class="sponsored">
-        <img src="./assets/sponsored.png" alt="sponsored by logo" aria-hidden="true">
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="eyebrow"><span class="live-dot"></span> LIVE WERTUNG</div>
+      <h1>🏆 Rangliste</h1>
+      <p>Die aktuelle Gesamtwertung</p>
     </div>
-    <div class="sponsors">
-        <img src="./assets/logo/hookies.png" alt="Hookies Logo" aria-hidden="true">
-        <img src="./assets/logo/Kikka.png" alt="Kikka Logo" aria-hidden="true">
-        <img src="./assets/logo/Lost.png" alt="Lost Logo" aria-hidden="true">
-        <img src="./assets/logo/Harmony.png" alt="Harmony Logo" aria-hidden="true">
-        <img src="./assets/logo/pdm.png" alt="PDM Logo" aria-hidden="true">
-        <img src="./assets/logo/touchdown.png" alt="Touchdown Logo" aria-hidden="true">
-        <img src="./assets/logo/Bennys.png" alt="Bennys Logo" aria-hidden="true">
-        <img src="./assets/logo/SoonBA.png" alt="SoonBA Logo" aria-hidden="true">
-        <img src="./assets/logo/CafeNura.png" alt="Cafe Nura Logo" aria-hidden="true">
-        <img src="./assets/logo/Midnight.png" alt="Mignight Logo" aria-hidden="true">
-        <img src="./assets/logo/SST.jpg" alt="SST Logo" aria-hidden="true">
-        <img src="./assets/logo/LsTrucks.png" alt="Ls Trucks Logo" aria-hidden="true">
-        <img src="./assets/logo/SandyInk_logo_white.png" alt="Sandy Ink Logo" aria-hidden="true">
-        <img src="./assets/logo/Ink.png" alt="Ink Logo" aria-hidden="true">
-    </div>
+  </header>
 
+  <main class="container">
+    <section class="toolbar" aria-label="Status">
+      <div>
+        <h2>Aktuelle Rangliste</h2>
+        <p id="status" role="status">Daten werden geladen …</p>
+      </div>
+      <div class="toolbar-right">
+        <span class="refresh-label">Aktualisierung alle 10 Sekunden</span>
+        <button id="refresh" type="button">↻ Aktualisieren</button>
+      </div>
+    </section>
 
-    <main>
-        <section class="global-ranking">
-            <header>
-                <h2>Global Rankings
-                    <span>
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640">
-                            <path
-                                d="M372.2 116C372.2 136.9 359.8 155 342 163.2L448 256L552.4 235.1C547.1 227.4 544 218 544 208C544 181.5 565.5 160 592 160C618.5 160 640 181.5 640 208C640 234 619.4 255.1 593.6 256L481 506.3C470.7 529.3 447.8 544 422.6 544L217.4 544C192.2 544 169.4 529.2 159 506.3L46.4 256C20.6 255.1 0 234 0 208C0 181.5 21.5 160 48 160C74.5 160 96 181.5 96 208C96 218.1 92.9 227.4 87.6 235.1L192 256L298.1 163.1C280.4 154.8 268.1 136.8 268.1 116C268.1 87.3 291.4 64 320.1 64C348.8 64 372.1 87.3 372.1 116L372.2 116z" />
-                        </svg>
-                    </span>
-                </h2>
-            </header>
-
-            <ol class="top">
-                <li>
-                    <h3>#1</h3>
-                    <p id="name-1">Spieler1</p>
-                    <p id="score-1">Score1</p>
-                    <table id="top3">
-                        <thead>
-                            <tr>
-                                <th>Touchdown</th>
-                                <th>D4W</th>
-                                <th>Hookies</th>
-                                <th>PDM</th>
-                                <th>Mad Racing</th>
-                            </tr>
-                        </thead>
-                        <tbody id="rank1-body"></tbody>
-                    </table>
-                </li>
-                <li>
-                    <h3>#2</h3>
-                    <p id="name-2">Spieler2</p>
-                    <p id="score-2">Score2</p>
-                    <table id="top3">
-                        <thead>
-                            <tr>
-                                <th>Touchdown</th>
-                                <th>D4W</th>
-                                <th>Hookies</th>
-                                <th>PDM</th>
-                                <th>Mad Racing</th>
-                            </tr>
-                        </thead>
-                        <tbody id="rank2-body"></tbody>
-                    </table>
-                </li>
-                <li>
-                    <h3>#3</h3>
-                    <p id="name-3">Spieler3</p>
-                    <p id="score-3">Score3</p>
-                    <table id="top3">
-                        <thead>
-                            <tr>
-                                <th>Touchdown</th>
-                                <th>D4W</th>
-                                <th>Hookies</th>
-                                <th>PDM</th>
-                                <th>Mad Racing</th>
-                            </tr>
-                        </thead>
-                        <tbody id="rank3-body"></tbody>
-                    </table>
-                </li>
-            </ol>
-
-            <table>
-                <thead>
-                    <tr>
-                        <th>Rank</th>
-                        <th>Name</th>
-                        <th>Total Score</th>
-                        <th>Touchdown Car Rental</th>
-                        <th>Deal 4 Wheels</th>
-                        <th>Hookies</th>
-                        <th>PDM</th>
-                        <th>Mad Racing</th>
-                    </tr>
-                </thead>
-                <tbody id="table-body"></tbody>
-            </table>
-        </section>
-
-        <section class="arcade-ranks">
-            <div class="arcade-grid">
-            <h2>
-                <img src="./assets/pdm.png" alt="Playland Logo" class="logo" aria-hidden="true">
-                <img src="./assets/logo/hookies.png" alt="Playland Logo" class="logo" aria-hidden="true">
-                <img src="./assets/logo/mad_racing.png" alt="Playland Logo" class="logo" aria-hidden="true">
-                <img src="./assets/logo/deal_four_wheels.png" alt="Playland Logo" class="logo" aria-hidden="true">
-                <img src="./assets/logo/touchdown.png" alt="Playland Logo" class="logo" aria-hidden="true">
-            </h2>
-                <article>
-                    <header>
-                        <h3>Mad Racing Time Track
-                            <span><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640">
-                                    <path
-                                        d="M480 208C480 128.5 408.4 64 320 64C231.6 64 160 128.5 160 208C160 255.1 185.1 296.9 224 323.2L224 352C224 369.7 238.3 384 256 384L384 384C401.7 384 416 369.7 416 352L416 323.2C454.9 296.9 480 255.1 480 208zM256 192C273.7 192 288 206.3 288 224C288 241.7 273.7 256 256 256C238.3 256 224 241.7 224 224C224 206.3 238.3 192 256 192zM352 224C352 206.3 366.3 192 384 192C401.7 192 416 206.3 416 224C416 241.7 401.7 256 384 256C366.3 256 352 241.7 352 224zM541.5 403.7C534.7 387.4 516 379.7 499.7 386.5L320 461.3L140.3 386.5C124 379.7 105.3 387.4 98.5 403.7C91.7 420 99.4 438.7 115.7 445.5L236.8 496L115.7 546.5C99.4 553.3 91.7 572 98.5 588.3C105.3 604.6 124 612.3 140.3 605.5L320 530.7L499.7 605.5C516 612.3 534.7 604.6 541.5 588.3C548.3 572 540.6 553.3 524.3 546.5L403.2 496L524.3 445.5C540.6 438.7 548.3 420 541.5 403.7z" />
-                                </svg></span>
-                        </h3>
-                    </header>
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Rank</th>
-                                <th>Name</th>
-                                <th>Zeit</th>
-                                <th>Punkte</th>
-                            </tr>
-                        </thead>
-                        <tbody id="time-track-body"></tbody>
-                    </table>
-                </article>
-            </div>
-        </section>
-    </main>
-
+    <section class="table-wrap" aria-label="Rangliste">
+      <div id="error" class="error" hidden></div>
+      <div class="table-scroll">
+        <table>
+          <thead id="table-head"></thead>
+          <tbody id="table-body">
+            <tr><td class="empty" colspan="3">Lade Rangliste …</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
     <footer>
-        <a href="https://github.com/niickkle/niickkle.github.io"><span>💾</span> GitHub</a>
-        <a href="https://sites.google.com/view/drift-league/home"><span>🏠</span> Hookies</a>
+      <span id="last-updated">Noch nicht aktualisiert</span>
+      <span>Live-Rangliste</span>
     </footer>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
 </body>
 </html>
