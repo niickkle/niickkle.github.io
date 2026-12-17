@@ -1,4 +1,3 @@
-<CodeBlock language="html" editable>
 <!DOCTYPE html>
 <html lang="de">
 <head>
@@ -7,52 +6,47 @@
 
     <title>Global Ranking</title>
 
-<link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
 
 <main>
 
-<!-- HEADER -->
+    <!-- HEADER -->
     <header class="page-header">
         <h1>GLOBAL RANKING</h1>
     </header>
 
-<!-- GESAMTRANGLISTE -->
+    <!-- GESAMTRANGLISTE -->
     <section class="global-ranking">
 
-<header>
+        <header>
             <h2>🏆 Global Ranking</h2>
         </header>
 
-<!-- TOP 3 PODIUM -->
-        <ul class="top" id="top3">
+        <!-- TOP 3 PODIUM ALS TABELLE -->
+        <div class="top" id="top3">
+            <table id="top3-table">
+                <thead>
+                    <tr>
+                        <th>Platz</th>
+                        <th>Name</th>
+                        <th>Gesamtpunkte</th>
+                    </tr>
+                </thead>
+                <tbody id="top3-body">
+                    <tr>
+                        <td colspan="3">Daten werden geladen...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
 
-<!-- Platz 1 -->
-            <li>
-                <h3>🥇 1. PLATZ</h3>
-                <p>Lädt...</p>
-                <p>0 Punkte</p>
-            </li>
+        <!-- SPIEL-AUFSCHLÜSSELUNG FÜR PLATZ 1 - 3 -->
+        <div class="top3-games-breakdown" id="top3-breakdown"></div>
 
-<!-- Platz 2 -->
-            <li>
-                <h3>🥈 2. PLATZ</h3>
-                <p>Lädt...</p>
-                <p>0 Punkte</p>
-            </li>
-
-<!-- Platz 3 -->
-            <li>
-                <h3>🥉 3. PLATZ</h3>
-                <p>Lädt...</p>
-                <p>0 Punkte</p>
-            </li>
-
-        </ul>
-
-<!-- RESTLICHE RANGLISTE -->
+        <!-- RESTLICHE RANGLISTE -->
         <section class="arcade-ranks">
 
             <h2>RANGLISTE AB PLATZ 4</h2>
@@ -61,7 +55,7 @@
 
                 <article>
 
-<header>
+                    <header>
                         <h3>
                             <span>Weitere Platzierungen</span>
                         </h3>
@@ -69,7 +63,7 @@
 
                     <table id="ranking-table">
 
-<thead>
+                        <thead>
                             <tr>
                                 <th>Platz</th>
                                 <th>Name</th>
@@ -79,7 +73,7 @@
 
                         <tbody id="ranking-body">
 
-<tr>
+                            <tr>
                                 <td colspan="3">Daten werden geladen...</td>
                             </tr>
 
@@ -95,7 +89,7 @@
 
     </section>
 
-<!-- FOOTER -->
+    <!-- FOOTER -->
     <footer>
         <p>LIVE RANKING SYSTEM</p>
     </footer>
@@ -106,8 +100,7 @@
 <script src="config.js"></script>
 
 <!-- RANGLISTEN JAVASCRIPT -->
-<script src="app.js"></script>
+<script src="app.js?v=4"></script>
 
 </body>
 </html>
-</CodeBlock>
