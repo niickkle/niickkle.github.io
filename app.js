@@ -3,9 +3,7 @@
   const csvUrl = config.csvUrl || "";
   const refreshMs = Number(config.refreshMs) > 0 ? Number(config.refreshMs) : 10000;
 
-  const top3TableEl = document.getElementById("top3-table");
-  const top3BodyEl = document.getElementById("top3-body");
-  const top3BreakdownEl = document.getElementById("top3-breakdown");
+  const top3El = document.getElementById("top3");
   const tableEl = document.getElementById("ranking-table");
   const bodyEl = document.getElementById("ranking-body");
 
@@ -44,128 +42,12 @@
     return new Intl.NumberFormat("de-DE", { maximumFractionDigits: 2 }).format(value);
   }
 
-  function formatRankLabel(rankNumber) {
-    if (rankNumber === 1) return "🥇 1";
-    if (rankNumber === 2) return "🥈 2";
-    if (rankNumber === 3) return "🥉 3";
-    return String(rankNumber);
-  }
-
   function showError(message) {
     console.error("Ranglisten-Fehler:", message);
     const colCount = tableEl ? tableEl.querySelectorAll("thead th").length || 3 : 3;
-    if (top3BodyEl) {
-      top3BodyEl.innerHTML = `<tr><td colspan="${colCount}">${message}</td></tr>`;
-    }
-    if (top3BreakdownEl) {
-      top3BreakdownEl.innerHTML = "";
-    }
     if (bodyEl) {
       bodyEl.innerHTML = `<tr><td colspan="${colCount}">${message}</td></tr>`;
     }
-  }
-
-  function renderTableHeader(tableElement, gameCols, totalLabel) {
-    if (!tableElement) return;
-    const theadRow = tableElement.querySelector("thead tr");
-    if (!theadRow) return;
-
-    theadRow.innerHTML = "";
-    ["Platz", "Name", ...gameCols.map(g => g.label), totalLabel].forEach(title => {
-      const th = document.createElement("th");
-      th.textContent = title;
-      theadRow.appendChild(th);
-    });
-  }
-
-  function renderPlayerRows(tbodyElement, players, startRank, gameCols) {
-    if (!tbodyElement) return;
-    tbodyElement.innerHTML = "";
-    const totalCols = 3 + gameCols.length;
-
-    if (!players.length) {
-      tbodyElement.innerHTML = `<tr><td colspan="${totalCols}">Keine Einträge vorhanden.</td></tr>`;
-      return;
-    }
-
-    players.forEach((player, idx) => {
-      const rankNumber = startRank + idx;
-      const tr = document.createElement("tr");
-      tr.dataset.rank = String(rankNumber);
-
-      if (rankNumber >= 4) {
-        tr.classList.add("rank-after-top3");
-      }
-
-      const rankTd = document.createElement("td");
-      rankTd.textContent = formatRankLabel(rankNumber);
-      tr.appendChild(rankTd);
-
-      const nameTd = document.createElement("td");
-      nameTd.textContent = player.name;
-      tr.appendChild(nameTd);
-
-      player.games.forEach(g => {
-        const gameTd = document.createElement("td");
-        gameTd.textContent = g.raw || "0";
-        tr.appendChild(gameTd);
-      });
-
-      const totalTd = document.createElement("td");
-      totalTd.textContent = formatNumber(player.total);
-      tr.appendChild(totalTd);
-
-      tbodyElement.appendChild(tr);
-    });
-  }
-
-  // Eigene Tabelle für die Einzelspiele der Top 3 (Nachvollziehbarkeit der Gesamtpunkte)
-  function renderTop3BreakdownTable(containerEl, top3Players, gameCols, totalLabel) {
-    if (!containerEl) return;
-    containerEl.innerHTML = "";
-
-    if (!top3Players.length || !gameCols.length) return;
-
-    const table = document.createElement("table");
-    table.className = "top3-games-table";
-
-    const thead = document.createElement("thead");
-    const headRow = document.createElement("tr");
-    ["Platz", "Spieler", ...gameCols.map(g => g.label), totalLabel].forEach(heading => {
-      const th = document.createElement("th");
-      th.textContent = heading;
-      headRow.appendChild(th);
-    });
-    thead.appendChild(headRow);
-    table.appendChild(thead);
-
-    const tbody = document.createElement("tbody");
-    top3Players.forEach((player, idx) => {
-      const tr = document.createElement("tr");
-
-      const rankTd = document.createElement("td");
-      rankTd.textContent = formatRankLabel(idx + 1);
-      tr.appendChild(rankTd);
-
-      const nameTd = document.createElement("td");
-      nameTd.textContent = player.name;
-      tr.appendChild(nameTd);
-
-      player.games.forEach(g => {
-        const td = document.createElement("td");
-        td.textContent = g.raw || "0";
-        tr.appendChild(td);
-      });
-
-      const totalTd = document.createElement("td");
-      totalTd.textContent = formatNumber(player.total);
-      tr.appendChild(totalTd);
-
-      tbody.appendChild(tr);
-    });
-
-    table.appendChild(tbody);
-    containerEl.appendChild(table);
   }
 
   function render(rows) {
@@ -209,21 +91,71 @@
       })
       .sort((a, b) => b.total - a.total || a.originalIndex - b.originalIndex);
 
-    const totalLabel = totalIndex >= 0 ? headers[totalIndex] : "Gesamtpunkte";
-    const top3Players = data.slice(0, 3);
+    // 1. TOP 3 PODIUM (ursprüngliche <li>-Struktur)
+    if (top3El) {
+      const items = top3El.querySelectorAll("li");
+      items.forEach((li, index) => {
+        const paragraphs = li.querySelectorAll("p");
+        const player = data[index];
+        if (paragraphs.length >= 2) {
+          if (player) {
+            paragraphs[0].textContent = player.name;
+            paragraphs[1].textContent = `${formatNumber(player.total)} Punkte`;
+          } else {
+            paragraphs[0].textContent = "–";
+            paragraphs[1].textContent = "0 Punkte";
+          }
+        }
+      });
+    }
 
-    // Kopfzeilen für Tabellen setzen
-    renderTableHeader(top3TableEl, gameCols, totalLabel);
-    renderTableHeader(tableEl, gameCols, totalLabel);
+    // 2. TABELLE AB PLATZ 4 (inkl. einzelne Spiele + Gesamtpunkte)
+    if (tableEl && bodyEl) {
+      const theadRow = tableEl.querySelector("thead tr");
+      const totalLabel = totalIndex >= 0 ? headers[totalIndex] : "Gesamtpunkte";
 
-    // Platz 1 - 3 in obere Tabelle
-    renderPlayerRows(top3BodyEl, top3Players, 1, gameCols);
+      if (theadRow) {
+        theadRow.innerHTML = "";
+        ["Platz", "Name", ...gameCols.map(g => g.label), totalLabel].forEach(title => {
+          const th = document.createElement("th");
+          th.textContent = title;
+          theadRow.appendChild(th);
+        });
+      }
 
-    // Einzelspiel-Tabelle für Platz 1 - 3
-    renderTop3BreakdownTable(top3BreakdownEl, top3Players, gameCols, totalLabel);
+      bodyEl.innerHTML = "";
+      const rest = data.slice(3);
+      const totalCols = 3 + gameCols.length;
 
-    // Platz 4 bis unendlich in untere Tabelle
-    renderPlayerRows(bodyEl, data.slice(3), 4, gameCols);
+      if (!rest.length) {
+        bodyEl.innerHTML = `<tr><td colspan="${totalCols}">Keine weiteren Platzierungen.</td></tr>`;
+        return;
+      }
+
+      rest.forEach((player, i) => {
+        const tr = document.createElement("tr");
+
+        const rankTd = document.createElement("td");
+        rankTd.textContent = String(i + 4);
+        tr.appendChild(rankTd);
+
+        const nameTd = document.createElement("td");
+        nameTd.textContent = player.name;
+        tr.appendChild(nameTd);
+
+        player.games.forEach(g => {
+          const gameTd = document.createElement("td");
+          gameTd.textContent = g.raw || "0";
+          tr.appendChild(gameTd);
+        });
+
+        const totalTd = document.createElement("td");
+        totalTd.textContent = formatNumber(player.total);
+        tr.appendChild(totalTd);
+
+        bodyEl.appendChild(tr);
+      });
+    }
   }
 
   async function loadData() {
