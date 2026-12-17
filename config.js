@@ -9,6 +9,6 @@
   Keine privaten oder vertraulichen Daten darin speichern.
 */
 window.RANGLISTE_CONFIG = {
-  csvUrl: "HIER_DEINEN_GOOGLE_SHEETS_CSV_LINK_EINFUEGEN",
+  csvUrl: "https://docs.google.com/spreadsheets/d/16i1dP0xjSKIaM0e6l_rdP2r6pz5sLngsW3AgvzCgaCI/edit?usp=sharing",
   refreshMs: 10000
 };
