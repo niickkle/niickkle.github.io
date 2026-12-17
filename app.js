@@ -4,6 +4,7 @@
   const refreshMs = Number(config.refreshMs) > 0 ? Number(config.refreshMs) : 10000;
 
   const top3El = document.getElementById("top3");
+  const tableEl = document.getElementById("ranking-table");
   const bodyEl = document.getElementById("ranking-body");
 
   function parseCSV(text) {
@@ -43,8 +44,9 @@
 
   function showError(message) {
     console.error("Ranglisten-Fehler:", message);
+    const colCount = tableEl ? tableEl.querySelectorAll("thead th").length || 3 : 3;
     if (bodyEl) {
-      bodyEl.innerHTML = `<tr><td colspan="3">${message}</td></tr>`;
+      bodyEl.innerHTML = `<tr><td colspan="${colCount}">${message}</td></tr>`;
     }
   }
 
@@ -62,50 +64,84 @@
     const totalIndex = headers.findIndex(h =>
       ["gesamtpunktzahl", "gesamtpunkte", "gesamt"].includes(normalize(h))
     );
-    const gameIndexes = headers
-      .map((h, i) => ({ h, i }))
-      .filter(x => /^spiel\s*\d+$/i.test(x.h.trim()))
-      .map(x => x.i);
+
+    // Alle Spalten, die wie "Spiel 1", "Spiel 2" ... benannt sind
+    const gameCols = headers
+      .map((label, index) => ({ label, index }))
+      .filter(col => /^spiel\s*\d+$/i.test(col.label.trim()));
 
     const data = rows.slice(1)
       .filter(r => (r[nameIndex] || "").trim() !== "")
       .map((r, originalIndex) => {
+        const games = gameCols.map(col => ({
+          label: col.label,
+          raw: (r[col.index] ?? "").trim(),
+          num: parseNumber(r[col.index])
+        }));
+
         const total = totalIndex >= 0
           ? parseNumber(r[totalIndex])
-          : gameIndexes.reduce((sum, i) => sum + parseNumber(r[i]), 0);
+          : games.reduce((sum, g) => sum + g.num, 0);
+
         return {
           name: (r[nameIndex] || "").trim(),
+          games,
           total,
           originalIndex
         };
       })
       .sort((a, b) => b.total - a.total || a.originalIndex - b.originalIndex);
 
-    // 1. TOP 3 PODIUM befüllen
+    // 1. TOP 3 PODIUM befüllen (Name, Gesamtpunkte + einzelne Spiele)
     if (top3El) {
       const items = top3El.querySelectorAll("li");
       items.forEach((li, index) => {
-        const paragraphs = li.querySelectorAll("p");
+        const paragraphs = Array.from(li.querySelectorAll("p"));
         const player = data[index];
+
+        let breakdownEl = li.querySelector(".game-breakdown");
+        if (!breakdownEl) {
+          breakdownEl = document.createElement("p");
+          breakdownEl.className = "game-breakdown";
+          li.appendChild(breakdownEl);
+        }
+
         if (paragraphs.length >= 2) {
           if (player) {
             paragraphs[0].textContent = player.name;
             paragraphs[1].textContent = `${formatNumber(player.total)} Punkte`;
+            breakdownEl.textContent = player.games.length
+              ? player.games.map(g => `${g.label}: ${g.raw || "0"}`).join(" · ")
+              : "";
           } else {
             paragraphs[0].textContent = "–";
             paragraphs[1].textContent = "0 Punkte";
+            breakdownEl.textContent = "";
           }
         }
       });
     }
 
-    // 2. TABELLE AB PLATZ 4 befüllen
-    if (bodyEl) {
+    // 2. TABELLENKOPF & ZEILEN AB PLATZ 4 befüllen
+    if (tableEl && bodyEl) {
+      const theadRow = tableEl.querySelector("thead tr");
+      const totalLabel = totalIndex >= 0 ? headers[totalIndex] : "Gesamtpunkte";
+
+      if (theadRow) {
+        theadRow.innerHTML = "";
+        ["Platz", "Name", ...gameCols.map(g => g.label), totalLabel].forEach(title => {
+          const th = document.createElement("th");
+          th.textContent = title;
+          theadRow.appendChild(th);
+        });
+      }
+
       bodyEl.innerHTML = "";
       const rest = data.slice(3);
+      const totalCols = 3 + gameCols.length;
 
       if (!rest.length) {
-        bodyEl.innerHTML = '<tr><td colspan="3">Keine weiteren Platzierungen.</td></tr>';
+        bodyEl.innerHTML = `<tr><td colspan="${totalCols}">Keine weiteren Platzierungen.</td></tr>`;
         return;
       }
 
@@ -114,16 +150,22 @@
 
         const rankTd = document.createElement("td");
         rankTd.textContent = String(i + 4);
+        tr.appendChild(rankTd);
 
         const nameTd = document.createElement("td");
         nameTd.textContent = player.name;
+        tr.appendChild(nameTd);
+
+        player.games.forEach(g => {
+          const gameTd = document.createElement("td");
+          gameTd.textContent = g.raw || "0";
+          tr.appendChild(gameTd);
+        });
 
         const totalTd = document.createElement("td");
         totalTd.textContent = formatNumber(player.total);
-
-        tr.appendChild(rankTd);
-        tr.appendChild(nameTd);
         tr.appendChild(totalTd);
+
         bodyEl.appendChild(tr);
       });
     }
