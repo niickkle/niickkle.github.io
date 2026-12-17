@@ -3,12 +3,8 @@
   const csvUrl = config.csvUrl || "";
   const refreshMs = Number(config.refreshMs) > 0 ? Number(config.refreshMs) : 10000;
 
-  const statusEl = document.getElementById("status");
-  const errorEl = document.getElementById("error");
-  const headEl = document.getElementById("table-head");
-  const bodyEl = document.getElementById("table-body");
-  const updatedEl = document.getElementById("last-updated");
-  const refreshButton = document.getElementById("refresh");
+  const top3El = document.getElementById("top3");
+  const bodyEl = document.getElementById("ranking-body");
 
   function parseCSV(text) {
     const rows = [];
@@ -41,10 +37,15 @@
     return Number.isFinite(n) ? n : 0;
   }
 
+  function formatNumber(value) {
+    return new Intl.NumberFormat("de-DE", { maximumFractionDigits: 2 }).format(value);
+  }
+
   function showError(message) {
-    errorEl.textContent = message;
-    errorEl.hidden = false;
-    statusEl.textContent = "Verbindung nicht möglich";
+    console.error("Ranglisten-Fehler:", message);
+    if (bodyEl) {
+      bodyEl.innerHTML = `<tr><td colspan="3">${message}</td></tr>`;
+    }
   }
 
   function render(rows) {
@@ -54,9 +55,13 @@
 
     const headers = rows[0].map(v => String(v).trim());
     const nameIndex = headers.findIndex(h => normalize(h) === "name");
-    if (nameIndex < 0) throw new Error('Die erste Zeile braucht eine Spalte mit der Überschrift "Name".');
+    if (nameIndex < 0) {
+      throw new Error('Die erste Zeile braucht eine Spalte mit der Überschrift "Name".');
+    }
 
-    let totalIndex = headers.findIndex(h => ["gesamtpunktzahl", "gesamtpunkte", "gesamt"].includes(normalize(h)));
+    const totalIndex = headers.findIndex(h =>
+      ["gesamtpunktzahl", "gesamtpunkte", "gesamt"].includes(normalize(h))
+    );
     const gameIndexes = headers
       .map((h, i) => ({ h, i }))
       .filter(x => /^spiel\s*\d+$/i.test(x.h.trim()))
@@ -68,60 +73,60 @@
         const total = totalIndex >= 0
           ? parseNumber(r[totalIndex])
           : gameIndexes.reduce((sum, i) => sum + parseNumber(r[i]), 0);
-        return { row: r, total, originalIndex };
+        return {
+          name: (r[nameIndex] || "").trim(),
+          total,
+          originalIndex
+        };
       })
       .sort((a, b) => b.total - a.total || a.originalIndex - b.originalIndex);
 
-    // Alle Spielspalten plus Name und Gesamtpunktzahl anzeigen.
-    const visibleIndexes = headers
-      .map((h, i) => ({ h, i }))
-      .filter(x => x.i === nameIndex || gameIndexes.includes(x.i));
-    const totalHeader = totalIndex >= 0 ? headers[totalIndex] : "Gesamtpunktzahl";
-
-    headEl.innerHTML = "";
-    const headerRow = document.createElement("tr");
-    ["Platz", ...visibleIndexes.map(x => x.h), totalHeader].forEach(label => {
-      const th = document.createElement("th");
-      th.textContent = label;
-      headerRow.appendChild(th);
-    });
-    headEl.appendChild(headerRow);
-
-    bodyEl.innerHTML = "";
-    if (!data.length) {
-      const tr = document.createElement("tr"), td = document.createElement("td");
-      td.colSpan = visibleIndexes.length + 2;
-      td.className = "empty";
-      td.textContent = "Noch keine Teilnehmer eingetragen.";
-      tr.appendChild(td); bodyEl.appendChild(tr);
-      return;
+    // 1. TOP 3 PODIUM befüllen
+    if (top3El) {
+      const items = top3El.querySelectorAll("li");
+      items.forEach((li, index) => {
+        const paragraphs = li.querySelectorAll("p");
+        const player = data[index];
+        if (paragraphs.length >= 2) {
+          if (player) {
+            paragraphs[0].textContent = player.name;
+            paragraphs[1].textContent = `${formatNumber(player.total)} Punkte`;
+          } else {
+            paragraphs[0].textContent = "–";
+            paragraphs[1].textContent = "0 Punkte";
+          }
+        }
+      });
     }
 
-    data.forEach((item, index) => {
-      const tr = document.createElement("tr");
-      if (index === 0) tr.classList.add("first-place");
-      const rank = document.createElement("td");
-      rank.className = "rank";
-      rank.textContent = index === 0 ? "🥇 1" : index === 1 ? "🥈 2" : index === 2 ? "🥉 3" : String(index + 1);
-      tr.appendChild(rank);
+    // 2. TABELLE AB PLATZ 4 befüllen
+    if (bodyEl) {
+      bodyEl.innerHTML = "";
+      const rest = data.slice(3);
 
-      visibleIndexes.forEach(({i}) => {
-        const td = document.createElement("td");
-        td.textContent = item.row[i] ?? "";
-        if (i === nameIndex) td.className = "player-name";
-        tr.appendChild(td);
+      if (!rest.length) {
+        bodyEl.innerHTML = '<tr><td colspan="3">Keine weiteren Platzierungen.</td></tr>';
+        return;
+      }
+
+      rest.forEach((player, i) => {
+        const tr = document.createElement("tr");
+
+        const rankTd = document.createElement("td");
+        rankTd.textContent = String(i + 4);
+
+        const nameTd = document.createElement("td");
+        nameTd.textContent = player.name;
+
+        const totalTd = document.createElement("td");
+        totalTd.textContent = formatNumber(player.total);
+
+        tr.appendChild(rankTd);
+        tr.appendChild(nameTd);
+        tr.appendChild(totalTd);
+        bodyEl.appendChild(tr);
       });
-
-      const totalTd = document.createElement("td");
-      totalTd.className = "total";
-      totalTd.textContent = formatNumber(item.total);
-      tr.appendChild(totalTd);
-      bodyEl.appendChild(tr);
-    });
-  }
-
-  function formatNumber(value) {
-    return new Intl.NumberFormat("de-DE", { maximumFractionDigits: 2 }).format(value);
+    }
   }
 
   async function loadData() {
@@ -129,26 +134,21 @@
       showError("Bitte zuerst den CSV-Link deines Google Sheets in config.js eintragen.");
       return;
     }
-    refreshButton.disabled = true;
-    statusEl.textContent = "Daten werden geladen …";
-    errorEl.hidden = true;
+
     try {
       const url = new URL(csvUrl);
       url.searchParams.set("_", Date.now().toString()); // Cache umgehen
       const response = await fetch(url.toString(), { cache: "no-store" });
-      if (!response.ok) throw new Error(`Google Sheets antwortet mit HTTP ${response.status}.`);
+      if (!response.ok) {
+        throw new Error(`Google Sheets antwortet mit HTTP ${response.status}.`);
+      }
       const csv = await response.text();
       render(parseCSV(csv));
-      statusEl.textContent = `${bodyEl.querySelectorAll("tr").length} Zeilen in der Rangliste`;
-      updatedEl.textContent = `Zuletzt aktualisiert: ${new Date().toLocaleTimeString("de-DE")}`;
     } catch (error) {
       showError(`Daten konnten nicht geladen werden: ${error.message}`);
-    } finally {
-      refreshButton.disabled = false;
     }
   }
 
-  refreshButton.addEventListener("click", loadData);
   loadData();
   window.setInterval(loadData, refreshMs);
 })();
