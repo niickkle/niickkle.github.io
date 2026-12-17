@@ -1,51 +1,454 @@
-<!doctype html>
+<CodeBlock language="html" editable>
+<!DOCTYPE html>
 <html lang="de">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#14243a">
-  <title>Live-Rangliste</title>
-  <link rel="stylesheet" href="style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Global Ranking</title>
+
+<link rel="stylesheet" href="style.css">
 </head>
+
 <body>
-  <header class="hero">
-    <div class="hero-inner">
-      <div class="eyebrow"><span class="live-dot"></span> LIVE WERTUNG</div>
-      <h1>🏆 Rangliste</h1>
-      <p>Die aktuelle Gesamtwertung</p>
-    </div>
-  </header>
 
-  <main class="container">
-    <section class="toolbar" aria-label="Status">
-      <div>
-        <h2>Aktuelle Rangliste</h2>
-        <p id="status" role="status">Daten werden geladen …</p>
-      </div>
-      <div class="toolbar-right">
-        <span class="refresh-label">Aktualisierung alle 10 Sekunden</span>
-        <button id="refresh" type="button">↻ Aktualisieren</button>
-      </div>
+<main>
+
+<!-- HEADER -->
+    <header class="page-header">
+        <h1>GLOBAL RANKING</h1>
+    </header>
+
+<!-- GESAMTRANGLISTE -->
+    <section class="global-ranking">
+
+<header>
+            <h2>🏆 Global Ranking</h2>
+        </header>
+
+<!-- TOP 3 PODIUM -->
+        <ul class="top" id="top3">
+
+<!-- Platz 1 -->
+            <li>
+                <h3>🥇 1. PLATZ</h3>
+                <p>Lädt...</p>
+                <p>0 Punkte</p>
+            </li>
+
+<!-- Platz 2 -->
+            <li>
+                <h3>🥈 2. PLATZ</h3>
+                <p>Lädt...</p>
+                <p>0 Punkte</p>
+            </li>
+
+<!-- Platz 3 -->
+            <li>
+                <h3>🥉 3. PLATZ</h3>
+                <p>Lädt...</p>
+                <p>0 Punkte</p>
+            </li>
+
+        </ul>
+
+<!-- RESTLICHE RANGLISTE -->
+        <section class="arcade-ranks">
+
+            <h2>RANGLISTE AB PLATZ 4</h2>
+
+            <div class="arcade-grid">
+
+                <article>
+
+<header>
+                        <h3>
+                            <span>Weitere Platzierungen</span>
+                        </h3>
+                    </header>
+
+                    <table id="ranking-table">
+
+<thead>
+                            <tr>
+                                <th>Platz</th>
+                                <th>Name</th>
+                                <th>Gesamtpunkte</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="ranking-body">
+
+<tr>
+                                <td colspan="3">Daten werden geladen...</td>
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </article>
+
+            </div>
+
+        </section>
+
     </section>
 
-    <section class="table-wrap" aria-label="Rangliste">
-      <div id="error" class="error" hidden></div>
-      <div class="table-scroll">
-        <table>
-          <thead id="table-head"></thead>
-          <tbody id="table-body">
-            <tr><td class="empty" colspan="3">Lade Rangliste …</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
+<!-- FOOTER -->
     <footer>
-      <span id="last-updated">Noch nicht aktualisiert</span>
-      <span>Live-Rangliste</span>
+        <p>LIVE RANKING SYSTEM</p>
     </footer>
-  </main>
 
-  <script src="config.js"></script>
-  <script src="app.js"></script>
+</main>
+
+<!-- GOOGLE SHEETS VERBINDUNG -->
+<script src="config.js"></script>
+
+<!-- RANGLISTEN JAVASCRIPT -->
+<script src="app.js"></script>
+
 </body>
 </html>
+</CodeBlock>
+2. Neue app.js
+Jetzt kommt der wichtigste Teil: Dieses JavaScript sortiert die Teilnehmer und verteilt sie automatisch auf das Podium und die restliche Rangliste.
+
+Ersetze deine bisherige app.js vollständig:
+
+<CodeBlock language="javascript" editable>
+/* ==========================================
+   GOOGLE SHEETS LIVE RANKING
+========================================== */
+
+const config = window.RANGLISTE_CONFIG;
+
+const TOP3 = document.getElementById("top3");
+const RANKING_BODY = document.getElementById("ranking-body");
+
+const REFRESH_TIME = config?.refreshMs || 10000;
+const CSV_URL = config?.csvUrl;
+
+/* ==========================================
+   CSV EINLESEN
+========================================== */
+
+function parseCSV(text) {
+
+    const rows = [];
+
+let row = [];
+    let field = "";
+    let quoted = false;
+
+    for (let i = 0; i < text.length; i++) {
+
+const char = text[i];
+        const next = text[i + 1];
+
+        if (char === '"' && quoted && next === '"') {
+
+field += '"';
+            i++;
+
+        } else if (char === '"') {
+
+            quoted = !quoted;
+
+        } else if (char === "," && !quoted) {
+
+row.push(field);
+            field = "";
+
+        } else if ((char === "\n" || char === "\r") && !quoted) {
+
+            if (char === "\r" && next === "\n") i++;
+
+            row.push(field);
+
+if (row.some(value => value.trim() !== "")) {
+                rows.push(row);
+            }
+
+row = [];
+            field = "";
+
+        } else {
+
+            field += char;
+
+        }
+
+    }
+
+    row.push(field);
+
+if (row.some(value => value.trim() !== "")) {
+        rows.push(row);
+    }
+
+return rows;
+}
+
+/* ==========================================
+   ZAHLEN VERARBEITEN
+========================================== */
+
+function parsePoints(value) {
+
+if (!value || !String(value).trim()) {
+        return 0;
+    }
+
+const number = Number(
+        String(value)
+            .trim()
+            .replace(/\s/g, "")
+            .replace(",", ".")
+    );
+
+return Number.isFinite(number) ? number : 0;
+}
+
+/* ==========================================
+   GOOGLE SHEETS DATEN VERARBEITEN
+========================================== */
+
+function processData(rows) {
+
+if (!rows || rows.length < 2) {
+        throw new Error("Keine Teilnehmer gefunden.");
+    }
+
+const headers = rows[0].map(header =>
+        header.trim().toLowerCase()
+    );
+
+    const nameIndex = headers.indexOf("name");
+
+const totalIndex = headers.findIndex(header =>
+        ["gesamtpunktzahl", "gesamtpunkte", "gesamt"].includes(header)
+    );
+
+if (nameIndex === -1) {
+        throw new Error("Die Spalte 'Name' wurde nicht gefunden.");
+    }
+
+// Alle Spielspalten erkennen
+    const gameIndexes = headers
+        .map((header, index) => ({ header, index }))
+        .filter(item => /^spiel\s*\d+$/i.test(item.header))
+        .map(item => item.index);
+
+    const participants = rows.slice(1)
+
+        .map((row, originalIndex) => {
+
+            const name = (row[nameIndex] || "").trim();
+
+            if (!name) return null;
+
+            let totalPoints;
+
+            if (totalIndex !== -1) {
+
+                totalPoints = parsePoints(row[totalIndex]);
+
+            } else {
+
+totalPoints = gameIndexes.reduce(
+                    (sum, index) => sum + parsePoints(row[index]),
+                    0
+                );
+
+            }
+
+return {
+                name: name,
+                points: totalPoints,
+                originalIndex: originalIndex
+            };
+
+        })
+
+        .filter(Boolean);
+
+// Nach Punkten sortieren
+    // Bei Gleichstand bleibt die ursprüngliche Reihenfolge erhalten.
+
+    participants.sort((a, b) => {
+
+return b.points - a.points ||
+               a.originalIndex - b.originalIndex;
+
+    });
+
+return participants;
+}
+
+/* ==========================================
+   TOP 3 PODIUM ANZEIGEN
+========================================== */
+
+function renderTop3(participants) {
+
+    TOP3.innerHTML = "";
+
+const medals = [
+        "🥇 1. PLATZ",
+        "🥈 2. PLATZ",
+        "🥉 3. PLATZ"
+    ];
+
+    for (let i = 0; i < 3; i++) {
+
+        const player = participants[i];
+
+        const li = document.createElement("li");
+
+const title = document.createElement("h3");
+        title.textContent = medals[i];
+
+const name = document.createElement("p");
+        name.textContent = player ? player.name : "---";
+
+const points = document.createElement("p");
+points.textContent = player
+? $DIL0 Punkte
+: "0 Punkte";
+
+li.appendChild(title);
+        li.appendChild(name);
+        li.appendChild(points);
+
+        TOP3.appendChild(li);
+
+    }
+
+}
+
+/* ==========================================
+   RESTLICHE RANGLISTE AB PLATZ 4
+========================================== */
+
+function renderRanking(participants) {
+
+    RANKING_BODY.innerHTML = "";
+
+// Die ersten drei Teilnehmer werden ausgelassen.
+    const remainingPlayers = participants.slice(3);
+
+    if (remainingPlayers.length === 0) {
+
+const row = document.createElement("tr");
+        const cell = document.createElement("td");
+
+cell.colSpan = 3;
+        cell.textContent = "Noch keine weiteren Teilnehmer.";
+
+row.appendChild(cell);
+        RANKING_BODY.appendChild(row);
+
+        return;
+
+    }
+
+    remainingPlayers.forEach((player, index) => {
+
+        const row = document.createElement("tr");
+
+const rankCell = document.createElement("td");
+        rankCell.textContent = index + 4;
+
+const nameCell = document.createElement("td");
+        nameCell.textContent = player.name;
+
+const pointsCell = document.createElement("td");
+        pointsCell.textContent = formatPoints(player.points);
+
+row.appendChild(rankCell);
+        row.appendChild(nameCell);
+        row.appendChild(pointsCell);
+
+        RANKING_BODY.appendChild(row);
+
+    });
+
+}
+
+/* ==========================================
+   ZAHLEN FORMATIEREN
+========================================== */
+
+function formatPoints(points) {
+
+return new Intl.NumberFormat("de-DE", {
+        maximumFractionDigits: 2
+    }).format(points);
+
+}
+
+/* ==========================================
+   KOMPLETTE RANGLISTE AKTUALISIEREN
+========================================== */
+
+async function updateRanking() {
+
+    if (!CSV_URL || CSV_URL.includes("HIER_DEINEN")) {
+
+        console.error("Google Sheets CSV-Link fehlt.");
+
+return;
+    }
+
+    try {
+
+        const url = new URL(CSV_URL);
+
+// Browser-Cache umgehen
+        url.searchParams.set("_", Date.now());
+
+const response = await fetch(url.toString(), {
+            cache: "no-store"
+        });
+
+if (!response.ok) {
+            throw new Error("Google Sheets konnte nicht geladen werden.");
+        }
+
+        const csvText = await response.text();
+
+        const rows = parseCSV(csvText);
+
+        const participants = processData(rows);
+
+// Top 3 aktualisieren
+        renderTop3(participants);
+
+// Restliche Rangliste aktualisieren
+        renderRanking(participants);
+
+console.log(
+            "Rangliste erfolgreich aktualisiert:",
+            participants.length,
+            "Teilnehmer"
+        );
+
+    } catch (error) {
+
+        console.error("Fehler beim Aktualisieren:", error);
+
+    }
+
+}
+
+/* ==========================================
+   AUTOMATISCHE AKTUALISIERUNG
+========================================== */
+
+// Direkt beim Laden aktualisieren
+updateRanking();
+
+// Danach alle 10 Sekunden
+setInterval(updateRanking, REFRESH_TIME);
+</CodeBlock>
