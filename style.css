@@ -566,20 +566,17 @@ table#top3 tbody td:first-child {
     width: 24px;
 }
 
-.arcade-grid article tbody tr:first-child td {
-    color: var(--gold);
+/* Platz 4 - 6 mit denselben Farben wie Platz 7 - 9 (und ab da) */
+.arcade-grid article tbody tr:nth-child(-n+6) td {
+    color: var(--text);
     opacity: 1;
 }
 
-.arcade-grid article tbody tr:nth-child(2) td {
-    color: var(--silver);
-    opacity: 1;
+.arcade-grid article tbody tr:nth-child(-n+6) td:first-child {
+    color: var(--text);
+    opacity: 0.6;
 }
 
-.arcade-grid article tbody tr:nth-child(3) td {
-    color: var(--orange);
-    opacity: 1;
-}
 
 /* =====================================================
    ARCADE HEADER IMAGES
