@@ -9,6 +9,6 @@
   Keine privaten oder vertraulichen Daten darin speichern.
 */
 window.RANGLISTE_CONFIG = {
-  csvUrl: "https://docs.google.com/spreadsheets/d/16i1dP0xjSKIaM0e6l_rdP2r6pz5sLngsW3AgvzCgaCI/edit?usp=sharing",
+  csvUrl: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQ9BmZjvTOyirWOgFK-ncOaOlZDkEUHpTITn09q5xn_KHEIWrdqppvOu-Elcy3Y7cHV6wpNMIDclQm3/pub?gid=1305450702&single=true&output=csv",
   refreshMs: 10000
 };
