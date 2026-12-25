@@ -939,3 +939,11 @@ footer a:hover {
 #ranking-table { table-layout: auto; }
 #ranking-table th,
 #ranking-table td { white-space: nowrap; padding-left: 8px; padding-right: 8px; }
+/* Breite Podiumskarten untereinander: Tabelle in einer Zeile, in der Farbe der Platzierung */
+.top { grid-template-columns: minmax(0, 1fr); grid-template-areas: "gold" "silver" "bronze"; max-width: 900px; }
+.top li:nth-child(1), .top li:nth-child(2), .top li:nth-child(3) { min-height: 0; transform: none; }
+.top li:nth-child(1):hover { transform: translateY(-8px); }
+.game-points > div { flex: 1 1 auto; max-width: none; min-width: 58px; border-color: currentColor; }
+.game-points span { color: inherit; opacity: 0.85; overflow-wrap: normal; border-color: currentColor; }
+.game-points strong { color: inherit; }
+.data-status { text-align: center; font-size: .75rem; color: var(--text); opacity: 0.6; margin-top: 16px; }
