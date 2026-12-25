@@ -65,9 +65,9 @@
       ["gesamtpunktzahl", "gesamtpunkte", "gesamt"].includes(normalize(h))
     );
 
-const gameCols = headers
-  .map((label, index) => ({ label, index }))
-  .filter(col => col.label !== "" && col.index !== nameIndex && col.index !== totalIndex);
+    const gameCols = headers
+      .map((label, index) => ({ label, index }))
+      .filter(col => col.label !== "" && col.index !== nameIndex && col.index !== totalIndex);
 
     const data = rows.slice(1)
       .filter(r => (r[nameIndex] || "").trim() !== "")
@@ -97,6 +97,23 @@ const gameCols = headers
       items.forEach((li, index) => {
         const paragraphs = li.querySelectorAll("p");
         const player = data[index];
+
+        // Kleine Tabelle: Spielname oben, Punkte darunter
+        li.querySelector(".game-points")?.remove();
+        if (player && player.games.length) {
+          const box = document.createElement("div");
+          box.className = "game-points";
+          player.games.forEach(g => {
+            const cell = document.createElement("div");
+            const head = document.createElement("span");
+            const value = document.createElement("strong");
+            head.textContent = g.label;
+            value.textContent = g.raw || "0";
+            cell.append(head, value);
+            box.appendChild(cell);
+          });
+          li.appendChild(box);
+        }
         if (paragraphs.length >= 2) {
           if (player) {
             paragraphs[0].textContent = player.name;
