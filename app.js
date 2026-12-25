@@ -65,9 +65,9 @@
       ["gesamtpunktzahl", "gesamtpunkte", "gesamt"].includes(normalize(h))
     );
 
-    const gameCols = headers
-      .map((label, index) => ({ label, index }))
-      .filter(col => /^spiel\s*\d+$/i.test(col.label.trim()));
+const gameCols = headers
+  .map((label, index) => ({ label, index }))
+  .filter(col => col.label !== "" && col.index !== nameIndex && col.index !== totalIndex);
 
     const data = rows.slice(1)
       .filter(r => (r[nameIndex] || "").trim() !== "")
