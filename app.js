@@ -42,6 +42,12 @@
     return new Intl.NumberFormat("de-DE", { maximumFractionDigits: 2 }).format(value);
   }
 
+  // Zeigt, von wann die angezeigten Werte sind
+  let lastUpdate = "";
+  const statusEl = document.createElement("p");
+  statusEl.className = "data-status";
+  document.querySelector(".global-ranking")?.appendChild(statusEl);
+
   function showError(message) {
     console.error("Ranglisten-Fehler:", message);
     const colCount = tableEl ? tableEl.querySelectorAll("thead th").length || 3 : 3;
@@ -108,7 +114,7 @@
             const head = document.createElement("span");
             const value = document.createElement("strong");
             head.textContent = g.label;
-            value.textContent = g.raw || "0";
+            value.textContent = g.raw || "–";
             cell.append(head, value);
             box.appendChild(cell);
           });
@@ -162,7 +168,7 @@
 
         player.games.forEach(g => {
           const gameTd = document.createElement("td");
-          gameTd.textContent = g.raw || "0";
+          gameTd.textContent = g.raw || "–";
           tr.appendChild(gameTd);
         });
 
@@ -190,8 +196,16 @@
       }
       const csv = await response.text();
       render(parseCSV(csv));
+      lastUpdate = new Date().toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
+      statusEl.textContent = `Stand: ${lastUpdate} Uhr`;
     } catch (error) {
-      showError(`Daten konnten nicht geladen werden: ${error.message}`);
+      // Nach einem Aussetzer bleiben die letzten Werte stehen
+      if (lastUpdate) {
+        console.warn("Ranglisten-Aussetzer:", error.message);
+        statusEl.textContent = `Stand: ${lastUpdate} Uhr (gerade keine Verbindung)`;
+      } else {
+        showError(`Daten konnten nicht geladen werden: ${error.message}`);
+      }
     }
   }
 
