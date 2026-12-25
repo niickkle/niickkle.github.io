@@ -1,4 +1,3 @@
-
 /* =====================================================
    FONT
 ===================================================== */
@@ -886,3 +885,57 @@ footer a:hover {
     }
 
 }
+
+/* =====================================================
+   PUNKTE JE SPIEL IM PODIUM (PLATZ 1 - 3)
+===================================================== */
+
+.top li .game-points {
+    position: relative;
+
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+
+    margin-top: 22px;
+}
+
+.game-points > div {
+    display: flex;
+    flex-direction: column;
+    flex: 1 0 58px;
+    max-width: 90px;
+
+    border: 1px solid var(--line);
+    margin: -1px 0 0 -1px;
+}
+
+.game-points span {
+    flex: 1;
+    padding: 6px 3px;
+
+    color: var(--text);
+    opacity: 0.6;
+
+    font-size: .65rem;
+    text-transform: uppercase;
+    overflow-wrap: anywhere;
+
+    border-bottom: 1px solid var(--line);
+}
+
+.game-points strong {
+    padding: 7px 3px;
+
+    color: var(--text);
+
+    font-family: 'Courier New', monospace;
+    font-size: .95rem;
+}
+
+/* Viele Spiele: Rangliste seitlich wischbar statt zusammengequetscht */
+.arcade-grid article { min-width: 0; overflow-x: auto; }
+.arcade-grid { grid-template-columns: minmax(0, 1fr); }
+#ranking-table { table-layout: auto; }
+#ranking-table th,
+#ranking-table td { white-space: nowrap; padding-left: 8px; padding-right: 8px; }
