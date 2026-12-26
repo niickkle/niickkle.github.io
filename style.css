@@ -947,3 +947,11 @@ footer a:hover {
 .game-points span { color: inherit; opacity: 0.85; overflow-wrap: normal; border-color: currentColor; }
 .game-points strong { color: inherit; }
 .data-status { text-align: center; font-size: .75rem; color: var(--text); opacity: 0.6; margin-top: 16px; }
+/* Dezenterer Glow */
+.global-ranking, .arcade-grid article { box-shadow: 0 0 10px color-mix(in srgb, currentColor 35%, transparent); }
+.global-ranking:hover, .arcade-grid article:hover { box-shadow: 0 0 16px color-mix(in srgb, currentColor 40%, transparent); }
+.global-ranking > header h2 { text-shadow: 0 0 8px color-mix(in srgb, var(--accent) 45%, transparent); }
+.global-ranking > header h2 svg, .arcade-grid article h3 svg { filter: drop-shadow(0 0 3px color-mix(in srgb, currentColor 45%, transparent)); }
+.top li:nth-child(1), .top li:nth-child(2), .top li:nth-child(3) { box-shadow: 0 0 10px color-mix(in srgb, currentColor 30%, transparent); }
+.top li:nth-child(1):hover, .top li:nth-child(2):hover, .top li:nth-child(3):hover { box-shadow: 0 0 16px color-mix(in srgb, currentColor 45%, transparent); }
+.top li h3, .arcade-grid article h3 { text-shadow: 0 0 8px color-mix(in srgb, currentColor 40%, transparent); }
