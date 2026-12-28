@@ -209,9 +209,9 @@
     }
   }
 
-  // Bestzeiten: Spalten A/B = Roadrunner (Name, Zeit), C/D = D4W
+  // Bestzeiten: Spalten A/B = Roadrunner (Name, Zeit), C/D = D4W, E/F = Hookies Drift
   const timesUrl = config.bestzeitenUrl || "";
-  const timeTables = [["best-roadrunner", 0], ["best-d4w", 2]];
+  const timeTables = [["best-roadrunner", 0], ["best-d4w", 2], ["best-drift", 4]];
   let timesLoaded = false;
 
   function timeMessage(body, message) {
