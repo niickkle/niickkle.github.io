@@ -209,6 +209,63 @@
     }
   }
 
+  // Bestzeiten: Spalten A/B = Roadrunner (Name, Zeit), C/D = D4W
+  const timesUrl = config.bestzeitenUrl || "";
+  const timeTables = [["best-roadrunner", 0], ["best-d4w", 2]];
+  let timesLoaded = false;
+
+  function timeMessage(body, message) {
+    body.innerHTML = "";
+    const td = body.insertRow().insertCell();
+    td.colSpan = 3;
+    td.textContent = message;
+  }
+
+  function renderTimes(rows) {
+    timeTables.forEach(([id, col]) => {
+      const body = document.getElementById(id);
+      if (!body) return;
+      const list = rows.slice(1)
+        .map(r => ({ name: (r[col] || "").trim(), time: parseNumber(r[col + 1]) }))
+        .filter(e => e.name !== "" && e.time > 0)
+        .sort((a, b) => a.time - b.time)
+        .slice(0, 5);
+      if (!list.length) { timeMessage(body, "Noch keine Zeiten."); return; }
+      body.innerHTML = "";
+      list.forEach((entry, i) => {
+        const tr = body.insertRow();
+        const time = entry.time.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        [i + 1, entry.name, `${time} s`].forEach(value => { tr.insertCell().textContent = value; });
+      });
+    });
+  }
+
+  async function loadTimes() {
+    if (!timesUrl) return;
+    try {
+      const url = new URL(timesUrl);
+      url.searchParams.set("_", Date.now().toString());
+      const response = await fetch(url.toString(), { cache: "no-store" });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const rows = parseCSV(await response.text());
+      if (normalize(rows[0]?.[0]) !== "roadrunner name") throw new Error("Unerwartete Daten");
+      renderTimes(rows);
+      timesLoaded = true;
+    } catch (error) {
+      // Nach einem Aussetzer bleiben die letzten Zeiten stehen
+      console.warn("Bestzeiten:", error.message);
+      if (!timesLoaded) {
+        timeTables.forEach(([id]) => {
+          const body = document.getElementById(id);
+          if (body) timeMessage(body, "Bestzeiten gerade nicht verfügbar.");
+        });
+      }
+    }
+  }
+
+  loadTimes();
+  window.setInterval(loadTimes, refreshMs);
+
   loadData();
   window.setInterval(loadData, refreshMs);
 })();
