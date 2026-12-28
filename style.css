@@ -955,3 +955,12 @@ footer a:hover {
 .top li:nth-child(1), .top li:nth-child(2), .top li:nth-child(3) { box-shadow: 0 0 10px color-mix(in srgb, currentColor 30%, transparent); }
 .top li:nth-child(1):hover, .top li:nth-child(2):hover, .top li:nth-child(3):hover { box-shadow: 0 0 16px color-mix(in srgb, currentColor 45%, transparent); }
 .top li h3, .arcade-grid article h3 { text-shadow: 0 0 8px color-mix(in srgb, currentColor 40%, transparent); }
+/* Bestzeiten */
+.best-times { margin-top: 24px; }
+.arcade-grid.best-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.arcade-grid.best-grid article tbody tr:nth-child(-n+3) td:nth-child(n) { font-weight: bold; opacity: 1; }
+.arcade-grid.best-grid article tbody tr:nth-child(1) td:nth-child(n) { color: var(--gold); }
+.arcade-grid.best-grid article tbody tr:nth-child(2) td:nth-child(n) { color: var(--silver); }
+.arcade-grid.best-grid article tbody tr:nth-child(3) td:nth-child(n) { color: var(--orange); }
+.arcade-grid.best-grid article tbody tr td[colspan]:nth-child(n) { color: var(--text); font-weight: 400; }
+@media (max-width: 700px) { .arcade-grid.best-grid { grid-template-columns: minmax(0, 1fr); } }
