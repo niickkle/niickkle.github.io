@@ -77,6 +77,7 @@
 
     const data = rows.slice(1)
       .filter(r => (r[nameIndex] || "").trim() !== "")
+      .filter(r => !(config.excludeNames || []).map(normalize).includes(normalize(r[nameIndex])))
       .map((r, originalIndex) => {
         const games = gameCols.map(col => ({
           label: col.label,
@@ -95,6 +96,7 @@
           originalIndex
         };
       })
+      .filter(player => player.total > 0)
       .sort((a, b) => b.total - a.total || a.originalIndex - b.originalIndex);
 
     // 1. TOP 3 PODIUM (ursprüngliche <li>-Struktur)
