@@ -229,7 +229,7 @@
         .map(r => ({ name: (r[col] || "").trim(), time: parseNumber(r[col + 1]) }))
         .filter(e => e.name !== "" && e.time > 0)
         .sort((a, b) => a.time - b.time)
-        .slice(0, 5);
+        .slice(0, 10);
       if (!list.length) { timeMessage(body, "Noch keine Zeiten."); return; }
       body.innerHTML = "";
       list.forEach((entry, i) => {
